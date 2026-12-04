@@ -1,4 +1,4 @@
-﻿// Our own flat 2D cartoon cast (riflemen, officer, townsfolk, kid, parent) + 2D effects, drawn on a canvas.
+// Our own flat 2D cartoon cast (riflemen, officer, townsfolk, kid, parent) + 2D effects, drawn on a canvas.
 // Construction v2 (characters.md, our own cast): superellipse heads (pointed crown 1.75 / full jaw 2.3, chin taper,
 // seeded side bulge + tilt), bean torsos, single-stroke limbs with ink-dot hands, a thick-thin plum outline weighted
 // away from the light, soft painted crescents, deadpan lidded eyes, no blush, no catchlights.
@@ -923,38 +923,10 @@ export const OUTFITS = {
   civC: { tunic: "#5d8a3a", skin: "#c99067", hair: "#1e1714", stout: true },
   workA: { tunic: "#8a5d3b", skin: "#f5c9a0", cap: "#c2733a", apron: "#d8c9a6" },
   workB: { tunic: "#3f6a6f", skin: "#ecd0b6", cap: "#5b4a8a", moustache: "#4a3020" },
-  yudhishthira: { tunic: "#e8b93c", cape: "#b8322f", skin: "#e0ac7c", crown: true, hair: "#1e1714", moustache: "#1e1714" },
-  bhima: { tunic: "#d96b27", skin: "#d89c6a", crown: true, hair: "#1e1714", stout: true, mace: true },
-  arjuna: { tunic: "#326fa8", cape: "#214b78", skin: "#d89c6a", crown: true, hair: "#1e1714", bow: true },
-  pandava: { tunic: "#4fa87a", skin: "#e0ac7c", crown: true, hair: "#1e1714" },
-  krishna: { tunic: "#f2c12e", cape: "#d95b26", skin: "#4c8fd6", feather: true, hair: "#121528" },
-  duryodhana: { tunic: "#7a2540", cape: "#4a1428", skin: "#d89c6a", crown: true, hair: "#1e1714", stout: true, moustache: "#1e1714" },
-  shakuni: { tunic: "#52406e", cape: "#33264a", skin: "#d4a67e", cap: "#8c6d32", beard: "#5e544c", brows: "#4a403a" },
-  kaurava: { tunic: "#8f3232", skin: "#d89c6a", hair: "#1e1714", cap: "#a84432" },
-  hermit: { tunic: "#c46a2b", skin: "#d89c6a", hair: "#1e1714", beard: "#2b211c" },
-  warrior: { tunic: "#8f2c2c", cape: "#5e1c1c", skin: "#d89c6a", armor: true, spear: true, cap: "#a87e32" },
-};
-
-/** Indian royal mukut (crown) */
-const mukut = (p, H, cx, hc, light, ow, u) => {
-  const by = hc - H.b * 0.56, w = H.a * 0.88;
-  const pts = [[cx - w, by], [cx - w * 0.78, by - 0.55 * H.b], [cx - w * 0.35, by - 0.32 * H.b], [cx, by - 0.92 * H.b], [cx + w * 0.35, by - 0.32 * H.b], [cx + w * 0.78, by - 0.55 * H.b], [cx + w, by]];
-  p.shadedFill(pts, "#f2c641", "#b8861b", light, w, 0.35);
-  p.poly(pts, null, ow * 0.85);
-  p.band([[cx - w * 1.02, by], [cx + w * 1.02, by]], "#d9a226", 8 * u, 2 * u, "round");
-  p.dot(cx, by - 0.16 * H.b, 4.5 * u, "#d92b3a");
-  for (const s of [-1, 1]) p.dot(cx + s * 0.45 * w, by - 0.12 * H.b, 3.2 * u, "#2ea86f");
-};
-
-/** Krishna peacock feather + headband */
-const peacock = (p, H, cx, hc, light, ow, u) => {
-  const by = hc - H.b * 0.58;
-  p.band([[cx - H.a * 0.95, by], [cx + H.a * 0.95, by]], "#f2c641", 7 * u, 1.8 * u, "round");
-  const fx = cx + 0.15 * H.a, fy = by - 0.65 * H.b;
-  p.stroke([[cx, by], [fx, fy + 10 * u]], 3 * u, "#2d6a3e");
-  p.ell(fx, fy, 15 * u, 22 * u, "#2ea86f", ow * 0.55);
-  p.ell(fx, fy - 2 * u, 9 * u, 13 * u, "#246eb9", 0);
-  p.ell(fx, fy - 3 * u, 4.5 * u, 6.5 * u, "#131b3a", 0);
+  hero: { tunic: "#3f78b8", skin: "#f0c294", hair: "#2b211c", hoodie: true, pants: "#2a3548" },
+  scientist: { tunic: "#f2f4f7", skin: "#e8b88a", hair: "#8c929a", moustache: "#8c929a", labcoat: true, glasses: true, shirt: "#2f8a88", pants: "#38404a" },
+  genius: { tunic: "#2c303d", skin: "#f3cfb0", hair: "#1e1a18", glasses: true, pants: "#1f222c" },
+  movieHero: { tunic: "#c93838", cape: "#e8b838", skin: "#f0c294", hair: "#1e1a18", shades: true, goldTrim: true, pants: "#222530" },
 };
 
 /** galea: iron bowl, brass brow band, cheek guards, transverse red crest */
@@ -1009,7 +981,7 @@ export const romanFront = (p, key, opts = {}) => {
   const torsoL = O.stout ? 1.12 : 1.08, legsL = 1.38, sole = 975;
   const torsoBot = sole - legsL * HH - bob * HH, chin = torsoBot - torsoL * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u, cx = 300;
-  const legCol = mix(O.tunic, INK, 0.62), armCol = mix(O.tunic, INK, 0.5);
+  const legCol = O.pants || mix(O.tunic, INK, 0.62), armCol = mix(O.tunic, INK, 0.5);
   const helmet = !!O.helmet && !nohelmet, old = O.helmet === "old";
   p.rot = null;
   // ---- cape behind everything ----
@@ -1069,16 +1041,6 @@ export const romanFront = (p, key, opts = {}) => {
     if (web) cobweb(p, s1[0] - 2 * u, s1[1] + 60 * u, 70 * u, u);
   }
   for (const a of arms) if (!a.front) drawArm(a);
-  if (O.bow) { // curved golden bow behind/beside left arm
-    const [hx, hy] = arms[0].pts[2], bx = hx - 6 * u;
-    p.stroke([[bx + 12 * u, hy - 70 * u], [bx - 22 * u, hy], [bx + 12 * u, hy + 70 * u]], 4.2 * u, "#e6b83a");
-    p.stroke([[bx + 12 * u, hy - 70 * u], [bx + 12 * u, hy + 70 * u]], 1.4 * u, "#f5ead6");
-  }
-  if (O.mace) { // Bhima's gold gada mace
-    const [hx, hy] = arms[1].pts[2];
-    p.band([[hx, hy + 15 * u], [hx + 10 * u, hy - 72 * u]], "#d9a226", 4.5 * u, 1.6 * u, "round");
-    p.ell(hx + 12 * u, hy - 84 * u, 20 * u, 24 * u, "#f2c641", ow * 0.7);
-  }
   // torso
   if (dress) {
     const D = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - 0.35 * HH) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0, rot: 0, noise: 0.006, seed: seed + 9 };
@@ -1103,6 +1065,17 @@ export const romanFront = (p, key, opts = {}) => {
       p.band([[tcx - 1.4 * T.a, torsoBot - 0.2 * HH], [tcx + 1.4 * T.a, torsoBot - 0.2 * HH]], LEATHER, 0.08 * HH, 1.5 * u);
       for (let i = -2; i <= 2; i++) p.dot(tcx + i * 0.3 * T.a, torsoBot - 0.2 * HH, 2.4 * u, BRASS);
       if (old) for (let i = 0; i < 5; i++) p.ell(tcx + Math.sin(i * 1.7) * 0.7 * T.a, top + (bot - top) * ((i * 0.31) % 1), 6 * u, 3 * u, "#8a4b22", 0);
+    } else if (O.labcoat) {
+      p.poly([[tcx - 0.28 * T.a, chin + 0.02 * HH], [tcx + 0.28 * T.a, chin + 0.02 * HH], [tcx + 0.1 * T.a, torsoBot - 0.2 * HH], [tcx - 0.1 * T.a, torsoBot - 0.2 * HH]], O.shirt || "#2f8a88", 1.5 * u);
+      p.stroke([[tcx, chin + 0.12 * HH], [tcx, torsoBot + 0.2 * HH]], 2 * u, INK);
+      for (let k = 0; k < 3; k++) p.dot(tcx + 5 * u, chin + (0.35 + k * 0.22) * HH, 2.2 * u, "#4a525d");
+      p.poly(rrect(tcx + 0.28 * T.a, torsoBot - 0.55 * HH, tcx + 0.68 * T.a, torsoBot - 0.35 * HH, 3 * u), "#dce2ea", 1.4 * u);
+    } else if (O.hoodie) {
+      p.poly(rrect(tcx - 0.45 * T.a, torsoBot - 0.38 * HH, tcx + 0.45 * T.a, torsoBot - 0.12 * HH, 6 * u), mix(O.tunic, INK, 0.15), 1.6 * u);
+      for (const s of [-1, 1]) p.stroke([[tcx + s * 0.12 * T.a, chin + 0.06 * HH], [tcx + s * 0.14 * T.a, chin + 0.34 * HH]], 2.2 * u, "#f4f4f4");
+    } else if (O.goldTrim) {
+      p.band([[tcx - 1.4 * T.a, torsoBot - 0.24 * HH], [tcx + 1.4 * T.a, torsoBot - 0.24 * HH]], "#f4c842", 0.07 * HH, 1.5 * u);
+      p.stroke([[tcx - 0.35 * T.a, chin + 0.04 * HH], [tcx, chin + 0.24 * HH], [tcx + 0.35 * T.a, chin + 0.04 * HH]], 3.2 * u, "#f4c842");
     } else {
       p.band([[tcx - 1.4 * T.a, torsoBot - 0.24 * HH], [tcx + 1.4 * T.a, torsoBot - 0.24 * HH]], O.apron ? "#5a3b2a" : "#e2c27a", 0.05 * HH, 1.2 * u);
       if (O.toga) p.band([[tcx - 1.0 * T.a, chin - 0.1 * HH], [tcx + 1.1 * T.a, torsoBot - 0.1 * HH]], O.toga, 0.16 * HH, 1.6 * u);
@@ -1154,8 +1127,6 @@ export const romanFront = (p, key, opts = {}) => {
   else if (O.helmet && nohelmet) { // bald old head with white side tufts
     for (const s of [-1, 1]) p.ell(cx + s * 0.9 * H.a, hc - 0.1 * H.b, 0.22 * H.a, 0.3 * H.b, "#f4f1ea", 3 * u);
   }
-  if (O.crown && !nohelmet) mukut(p, H, cx, hc, light, ow, u);
-  if (O.feather) peacock(p, H, cx, hc, light, ow, u);
   if (O.beard) {
     const bd = blobPts(cx + 6 * u * facing, hc + 0.85 * H.b, { a: 0.62 * H.a, b: 0.75 * H.b, nTop: 2.4, nBot: 1.6, egg: -0.35, asym: 0, rot: 0, noise: 0.02, seed: seed + 4 });
     p.shadedFill(bd, O.beard, mul(O.beard, [0.86, 0.86, 0.92]), light, 0.6 * H.a, 0.3);
@@ -1163,6 +1134,15 @@ export const romanFront = (p, key, opts = {}) => {
     p.inkRing(bd, ow * 0.8, thick);
   }
   faceFront(p, cx, hc, W, expr, facing, look, lid, helmet, skin, O.beard ? O.beard : O.moustache, !!O.stout);
+  if (O.glasses || O.shades) {
+    const gx = cx + 7 * u * facing, gy = hc - 8 * u;
+    for (const s of [-1, 1]) {
+      const lx = gx + s * 14 * u;
+      if (O.shades) p.poly(rrect(lx - 11 * u, gy - 7 * u, lx + 11 * u, gy + 7 * u, 3 * u), "#181a24", 2.4 * u);
+      else { p.ell(lx, gy, 10 * u, 9 * u, "rgba(210,240,255,0.22)", 2.4 * u); }
+    }
+    p.stroke([[gx - 4 * u, gy - 1 * u], [gx + 4 * u, gy - 1 * u]], 2.4 * u, INK);
+  }
   if (O.brows) for (const s of [-1, 1]) p.ell(cx + 7 * u * facing + s * 14 * u, hc - 20 * u, 11 * u, 5 * u, O.brows, 2 * u);
   if (O.beard) { // re-draw the mouth over the beard for open mouths
     if (expr === "shock" || expr === "snore") p.ell(cx + 8 * u * facing, hc + 22 * u, 6 * u, 7 * u, "#5a1e28", 2 * u);
@@ -1210,19 +1190,11 @@ export const fxDust = (p, k, col = "#e8dcc4") => {
 };
 export const fxDrip = (p) => p.ell(300, 500, 40, 64, "#9fd4ff", 10);
 export const fxWood = (p, seed) => { p.poly([[200, 420], [400, 400], [420, 560], [230, 600]], "#5b3d22", 14); p.stroke([[240, 450], [380, 440]], 6, "#3a2614"); p.ell(330, 520, 26, 18, "#4d7a32", 0); };
-export const fxAura = (p, t) => {
-  const g = p.g; g.save(); g.globalAlpha = 0.72 + 0.2 * Math.sin(t * 6.28);
-  for (let i = 0; i < 12; i++) {
-    const a = i / 12 * Math.PI * 2 + t * 1.2, r0 = 150, r1 = 225;
-    p.stroke([[300 + Math.cos(a) * r0, 500 + Math.sin(a) * r0], [300 + Math.cos(a) * r1, 500 + Math.sin(a) * r1]], 10, "#ffd95a");
-  }
-  p.stroke(ellPts(300, 500, 145, 145, 0, 360, 0, 40), 10, "#ffe885");
-  g.restore();
-};
-export const crownCard = (p) => {
-  const H = headBlob(3, 118, 0), u = 2 * H.a / 100, hc = 560, light = rad(-120), ow = 5 * u;
-  mukut(p, H, 300, hc, light, ow, u);
+export const fxBolt = (p, col = "#ffd84d") => { p.poly([[320, 220], [220, 510], [300, 510], [260, 780], [390, 460], [305, 460]], col, 14); };
+export const fxCross = (p) => { p.stroke([[160, 340], [440, 620]], 42, "#e03232"); p.stroke([[440, 340], [160, 620]], 42, "#e03232"); };
+export const fxSpark = (p, col = "#ff6448") => {
+  const pts = []; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r = i % 2 ? 70 : 180; pts.push([300 + Math.cos(a) * r, 500 + Math.sin(a) * r]); }
+  p.poly(pts, col, 12);
 };
 
 export const headCenter = (seed = 3) => { const H = headBlob(seed, 118, 0), HH = 2 * H.b; return 975 - 1.38 * HH - 1.08 * HH - H.b; };
-

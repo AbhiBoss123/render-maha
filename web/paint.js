@@ -152,3 +152,37 @@ export function radial(col = '0,0,0', a = 0.55) {
   gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(0.55, `rgba(${col},${a * 0.6})`); gr.addColorStop(1, `rgba(${col},0)`);
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c;
 }
+export function labTiles(seed = 21) {
+  const [c, g] = cv(512, 512), r = rng(seed);
+  g.fillStyle = '#dde6ee'; g.fillRect(0, 0, 512, 512);
+  const s = 128;
+  for (let y = 0; y < 512; y += s) for (let x = 0; x < 512; x += s) {
+    const alt = ((x / s) + (y / s)) % 2 === 0;
+    g.fillStyle = alt ? '#e8eff5' : '#cddae6';
+    g.fillRect(x + 3, y + 3, s - 6, s - 6);
+    if (r() < 0.35) { g.fillStyle = 'rgba(255,255,255,0.45)'; g.fillRect(x + 8, y + 8, s - 28, 8); }
+  }
+  g.strokeStyle = '#9aaaba'; g.lineWidth = 5;
+  for (let i = 0; i <= 512; i += s) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.moveTo(0, i); g.lineTo(512, i); g.stroke(); }
+  return c;
+}
+export function chalkboard() {
+  const [c, g] = cv(512, 320);
+  g.fillStyle = '#243c2e'; g.fillRect(0, 0, 512, 320);
+  g.strokeStyle = '#7a5434'; g.lineWidth = 18; g.strokeRect(9, 9, 494, 302);
+  g.fillStyle = 'rgba(255,255,255,0.88)'; g.font = 'bold 42px Arial, sans-serif'; g.textAlign = 'center';
+  g.fillText('E = mc² + ???', 256, 110);
+  g.font = 'bold 34px Arial, sans-serif'; g.fillStyle = '#ffe082';
+  g.fillText('∫ (x² + y²) dx = ???', 256, 185);
+  g.fillStyle = '#80e5ff'; g.fillText('EXTRA ENERGY: +5%', 256, 255);
+  return c;
+}
+export function signBoard(big, sub = '', bg = '#1e2736', fg = '#ffd84d', border = '#4f6d8c') {
+  const [c, g] = cv(512, 320);
+  g.fillStyle = bg; g.fillRect(0, 0, 512, 320);
+  g.strokeStyle = border; g.lineWidth = 16; g.strokeRect(8, 8, 496, 304);
+  g.fillStyle = fg; g.font = '900 108px Arial Black, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(big, 256, sub ? 128 : 160);
+  if (sub) { g.fillStyle = '#ffffff'; g.font = 'bold 42px Arial, sans-serif'; g.fillText(sub, 256, 242); }
+  return c;
+}

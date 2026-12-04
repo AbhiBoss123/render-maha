@@ -1,108 +1,218 @@
 {
- "duration": 42.109375,
- "frames30": 1263,
- "source": "silence-align (cost 1000000000.00)",
+ "duration": 47.386063,
+ "frames30": 1422,
+ "source": "silence-align (cost 3.67)",
  "segments": [
   [
-   0.129637,
-   1.48907
+   0.135624,
+   3.267891
   ],
   [
-   1.665737,
-   2.528254
+   3.597528,
+   3.82229
   ],
   [
-   2.688209,
-   4.129751
+   4.099728,
+   4.726213
   ],
   [
-   5.084853,
-   7.462993
+   5.372993,
+   6.674082
   ],
   [
-   7.92102,
-   10.138073
+   6.841633,
+   7.491179
   ],
   [
-   10.719161,
-   11.052358
+   7.925397,
+   8.043333
   ],
   [
-   11.473537,
-   12.88195
+   8.190476,
+   9.717075
   ],
   [
-   13.004853,
-   13.932132
+   10.203243,
+   12.337347
   ],
   [
-   14.370113,
-   15.535011
+   12.636644,
+   15.13195
   ],
   [
-   16.088503,
-   16.480317
+   15.479887,
+   16.295079
   ],
   [
-   16.607075,
-   17.62034
+   16.492336,
+   16.829773
   ],
   [
-   17.848095,
-   20.005692
+   16.967937,
+   17.83619
   ],
   [
-   20.415102,
-   21.495057
+   18.289116,
+   20.438821
   ],
   [
-   21.657982,
-   22.900522
+   20.795261,
+   21.064082
   ],
   [
-   23.277778,
-   24.608458
+   21.223855,
+   22.981224
   ],
   [
-   24.914966,
-   26.96229
+   23.381678,
+   26.170884
   ],
   [
-   27.365964,
-   28.983832
+   26.555624,
+   27.173084
   ],
   [
-   29.323243,
-   30.591315
+   27.577483,
+   28.794785
   ],
   [
-   30.938526,
-   31.798367
+   29.153537,
+   30.842721
   ],
   [
-   32.250839,
-   33.8522
+   31.208005,
+   34.702993
   ],
   [
-   34.241905,
-   36.902562
+   35.082517,
+   35.836576
   ],
   [
-   37.323175,
-   37.589909
+   36.280091,
+   38.556599
   ],
   [
-   38.027188,
-   39.783492
+   38.932494,
+   40.452653
   ],
   [
-   40.253333,
-   40.936508
+   40.910816,
+   42.82619
   ],
   [
-   41.069955,
-   41.782041
+   43.246122,
+   44.174263
+  ],
+  [
+   44.586576,
+   47.121202
   ]
  ],
- "phrases": []
+ "phrases": [
+  {
+   "text": "Tumne suna hoga, brain sirf das percent use hota hai.",
+   "s": 0.136,
+   "e": 3.268
+  },
+  {
+   "text": "Jhooth hai!",
+   "s": 3.598,
+   "e": 4.726
+  },
+  {
+   "text": "Scientists ne scan kiya poore dimaag ko,",
+   "s": 5.373,
+   "e": 7.491
+  },
+  {
+   "text": "aur poora brain hamesha active hai.",
+   "s": 7.925,
+   "e": 9.717
+  },
+  {
+   "text": "Tumhara brain sirf do percent body weight hai,",
+   "s": 10.203,
+   "e": 12.337
+  },
+  {
+   "text": "par khaata hai bees percent saari energy.",
+   "s": 12.637,
+   "e": 15.132
+  },
+  {
+   "text": "Sote waqt bhi,",
+   "s": 15.48,
+   "e": 16.295
+  },
+  {
+   "text": "dimaag kabhi band nahi hota.",
+   "s": 16.492,
+   "e": 17.836
+  },
+  {
+   "text": "Aur jab tum sabse mushkil sawaal solve karte ho,",
+   "s": 18.289,
+   "e": 20.439
+  },
+  {
+   "text": "sirf paanch percent extra energy lagti hai.",
+   "s": 20.795,
+   "e": 22.981
+  },
+  {
+   "text": "Toh agar brain real mein sau percent se zyada chale,",
+   "s": 23.382,
+   "e": 26.171
+  },
+  {
+   "text": "pata hai kya hota hai?",
+   "s": 26.556,
+   "e": 27.173
+  },
+  {
+   "text": "Usse seizure bolte hain.",
+   "s": 27.577,
+   "e": 28.795
+  },
+  {
+   "text": "Dimaag control khona shuru kar deta hai.",
+   "s": 29.154,
+   "e": 30.843
+  },
+  {
+   "text": "Toh woh movie wala sau percent brain unlock superpower?",
+   "s": 31.208,
+   "e": 34.703
+  },
+  {
+   "text": "Woh jhooth hai.",
+   "s": 35.083,
+   "e": 35.837
+  },
+  {
+   "text": "Asli genius log zyada activate nahi karte,",
+   "s": 36.28,
+   "e": 38.557
+  },
+  {
+   "text": "woh zyada efficient hote hain.",
+   "s": 38.932,
+   "e": 40.453
+  },
+  {
+   "text": "Toh agar tum already sau percent pe ho,",
+   "s": 40.911,
+   "e": 42.826
+  },
+  {
+   "text": "tumhara excuse kya hai?",
+   "s": 43.246,
+   "e": 44.174
+  },
+  {
+   "text": "Follow karo aur bhi dimaag udaane wale facts ke liye.",
+   "s": 44.587,
+   "e": 47.121
+  }
+ ]
 }

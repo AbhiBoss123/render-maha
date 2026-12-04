@@ -20,15 +20,21 @@ const grad = (() => { const d = new Uint8Array([90, 90, 90, 255, 255, 255, 255, 
 const toon = (opts) => new THREE.MeshToonMaterial({ gradientMap: grad, ...opts });
 const texM = (c, rx_ = 1, ry_ = 1, color = '#ffffff') => toon({ map: P.tex(c, rx_, ry_), color });
 const M = {
-  plank: texM(P.planks(1), 1, 6), beam: texM(P.beam(2), 1, 2), beamDark: texM(P.beam(3, [28, 36, 30]), 1, 2),
-  rot: texM(P.rotten(4), 1, 1), rotB: texM(P.rotten(14), 1, 1),
-  stone: texM(P.stone(4), 1, 1), stoneMoss: texM(P.mossy(P.stone(4), 5, 1.2), 1, 1),
-  grass: texM(P.grass(6), 40, 40), dirt: texM(P.dirt(7), 6, 30), plaster: texM(P.plaster(8), 1, 1), plaster2: texM(P.plaster(18, 28), 1, 1),
+  plank: texM(P.planks(1), 2, 2), beam: texM(P.beam(2), 1, 2), beamDark: texM(P.beam(3, [28, 36, 30]), 1, 2),
+  tiles: texM(P.labTiles(21), 4, 2), chalk: new THREE.MeshToonMaterial({ gradientMap: grad, map: P.tex(P.chalkboard(), 1, 1) }),
+  sign10: new THREE.MeshToonMaterial({ gradientMap: grad, map: P.tex(P.signBoard('10%', 'MYTH?', '#243248', '#ffd84d', '#587ca6'), 1, 1) }),
+  sign100: new THREE.MeshToonMaterial({ gradientMap: grad, map: P.tex(P.signBoard('100%', 'ACTIVE!', '#1a3832', '#66f0c8', '#3fb896'), 1, 1) }),
+  signMovie: new THREE.MeshToonMaterial({ gradientMap: grad, map: P.tex(P.signBoard('100%', 'UNLOCK!', '#381532', '#ffd84d', '#ff4d6d'), 1, 1) }),
+  signEff: new THREE.MeshToonMaterial({ gradientMap: grad, map: P.tex(P.signBoard('GENIUS', 'EFFICIENT', '#162836', '#66f0c8', '#38b89a'), 1, 1) }),
+  stone: texM(P.stone(4), 1, 1), grass: texM(P.grass(6), 60, 60), dirt: texM(P.dirt(7), 6, 30),
+  plaster: texM(P.plaster(8), 1, 1), plaster2: texM(P.plaster(18, 28), 1, 1),
   roof: texM(P.roof(9), 2, 2), marble: texM(P.marble(10), 1, 1), marbleTop: toon({ color: '#ece2cf' }),
   trunk: toon({ color: '#6a4a32' }), cypress: toon({ color: '#3f6b36' }), pine: toon({ color: '#5c8a3c' }), bush: toon({ color: '#6c9a42' }),
   hill: toon({ color: '#7aa64c' }), hillFar: toon({ color: '#86ad60' }), mount: toon({ color: '#8fa7b8' }), snow: toon({ color: '#f4f6fa' }),
   iron: toon({ color: '#5c5a57' }), bronze: toon({ color: '#b08a4a' }), wood: toon({ color: '#7a5434' }), door: toon({ color: '#5a3a24' }),
-  window: toon({ color: '#2b2430' }), red: toon({ color: '#b8282b' }),
+  window: toon({ color: '#2b2430' }), red: toon({ color: '#b8282b' }), labWhite: toon({ color: '#eef3f8' }), teal: toon({ color: '#3b9aa0' }),
+  brainPink: toon({ color: '#f28ca0' }), brainDark: toon({ color: '#d86680' }), bedBlue: toon({ color: '#4278b8' }), pillow: toon({ color: '#f7f4ec' }),
+  gold: toon({ color: '#f4c842' }), darkWall: toon({ color: '#2b3242' }),
 };
 M.banner = new THREE.MeshToonMaterial({ gradientMap: grad, map: P.tex(P.banner()), alphaTest: 0.5, side: THREE.DoubleSide });
 // helmet
@@ -88,92 +94,120 @@ scene.add(sun); scene.add(sun.target);
 scene.fog = new THREE.Fog('#ffffff', 40, 600);
 
 // ---------- world ----------
-const DECK = 6; // ground height for all scenes
+const DECK = 0;
 const world = new THREE.Group(); scene.add(world);
 const waterU = { t: { value: 0 }, deep: { value: new THREE.Color('#2f6f8f') }, shal: { value: new THREE.Color('#5fa8bf') }, glint: { value: new THREE.Color('#e9f6ff') } };
 
-// shared outdoor horizon: rolling hills + distant mountains
-const outdoorG = new THREE.Group(); world.add(outdoorG);
+// Ground grass plane
+const ground = add(new THREE.PlaneGeometry(1600, 1600), M.grass, 0, -0.02, 0, world, { cast: false });
+ground.rotation.x = -Math.PI / 2;
+
+// --- ZONE A: SCIENCE LAB (x: -10 .. +10, z: -4 .. +4) ---
+add(tbox(20, 0.24, 9, 4), M.tiles, 0, -0.12, 0.5, world, { cast: false });
+add(tbox(20, 4.6, 0.4, 2), M.plaster, 0, 2.3, -4.1, world); // lab back wall
+// Lab signs (toggle between 10% and 100% active)
+const labSign10 = add(box(2.6, 1.6, 0.14), M.sign10, -2.6, 2.8, -3.82, world);
+const labSign100 = add(box(2.6, 1.6, 0.14), M.sign100, -2.6, 2.8, -3.82, world);
+labSign100.visible = false;
+
+// 3D Cartoon Brain on Pedestal (x = 0, z = -1.2)
+add(new THREE.CylinderGeometry(0.65, 0.8, 1.15, 16), M.marble, 0, 0.575, -1.2, world);
+add(tbox(1.5, 0.14, 1.5, 1), M.marbleTop, 0, 1.2, -1.2, world);
+const brainG = new THREE.Group(); brainG.position.set(0, 1.82, -1.2); world.add(brainG);
+const brainLobes = [[-0.22, 0.05, 0.0, 0.34], [0.22, 0.05, 0.0, 0.34], [-0.18, 0.14, -0.22, 0.26], [0.18, 0.14, -0.22, 0.26], [-0.18, 0.12, 0.22, 0.26], [0.18, 0.12, 0.22, 0.26], [0, -0.15, -0.18, 0.22]];
+for (const [bx, by, bz, br] of brainLobes) add(new THREE.SphereGeometry(br, 14, 12), M.brainPink, bx, by, bz, brainG);
+// 14 Neuron nodes around the brain
+const neuronMats = [], neuronMeshes = [];
+for (let i = 0; i < 14; i++) {
+  const a = (i / 14) * Math.PI * 2, y = ((i % 3) - 1) * 0.22, r = 0.44;
+  const nm = new THREE.MeshBasicMaterial({ color: '#ffd84d' });
+  const m = add(new THREE.SphereGeometry(0.075, 10, 8), nm, Math.cos(a) * r, y + 0.05, Math.sin(a) * r * 0.85, brainG, { cast: false });
+  neuronMats.push(nm); neuronMeshes.push(m);
+}
+// Red alarm beacon above lab
+const beaconMat = new THREE.MeshBasicMaterial({ color: '#3a1a1a' });
+const beacon = add(new THREE.SphereGeometry(0.24, 12, 10), beaconMat, 0, 3.85, -3.7, world, { cast: false });
+
+// MRI Scanner Arch (x = 4.8, z = -1.1)
+const mriG = new THREE.Group(); mriG.position.set(4.8, 0, -1.1); world.add(mriG);
+add(tbox(2.4, 0.5, 2.2, 2), M.labWhite, 0, 0.25, 0, mriG);
+const mriArch = add(new THREE.TorusGeometry(1.15, 0.28, 12, 28, Math.PI), M.labWhite, 0, 1.35, 0, mriG);
+const scanRingMat = new THREE.MeshBasicMaterial({ color: '#44f0e8', transparent: true, opacity: 0.75 });
+const scanRing = add(new THREE.TorusGeometry(0.95, 0.045, 8, 28), scanRingMat, 0, 1.35, 0, mriG, { cast: false });
+
+// Energy Scale & Giant 20% Battery (x = -5.6, z = -1.1)
+const scaleG = new THREE.Group(); scaleG.position.set(-5.6, 0, -1.1); world.add(scaleG);
+add(tbox(1.8, 0.65, 1.2, 2), M.wood, 0, 0.325, 0, scaleG);
+add(tbox(0.45, 0.35, 0.45, 1), M.iron, -0.55, 0.825, 0, scaleG); // tiny 2% weight
+add(new THREE.CylinderGeometry(0.42, 0.42, 1.65, 16), M.darkWall, 0.45, 1.47, 0, scaleG); // battery shell
+add(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 12), M.gold, 0.45, 2.36, 0, scaleG); // battery cap
+const batFillMat = new THREE.MeshBasicMaterial({ color: '#52f288' });
+const batFill = add(new THREE.CylinderGeometry(0.36, 0.36, 1.45, 14), batFillMat, 0.45, 1.45, 0, scaleG, { cast: false });
+
+// --- ZONE B: COZY BEDROOM & STUDY (x: -26 .. -13, z: -4 .. +4) ---
+add(tbox(13, 0.24, 9, 3), M.plank, -19.5, -0.12, 0.5, world, { cast: false });
+add(tbox(13, 4.6, 0.4, 2), M.plaster2, -19.5, 2.3, -4.1, world);
+// Bed (x = -22, z = -1.5)
+add(tbox(2.4, 0.5, 3.2, 2), M.wood, -22, 0.25, -1.5, world);
+add(tbox(2.2, 0.32, 3.0, 2), M.pillow, -22, 0.66, -1.5, world);
+add(tbox(2.25, 0.36, 1.9, 2), M.bedBlue, -22, 0.68, -0.9, world);
+// Nightstand + Lamp
+add(tbox(0.8, 0.75, 0.8, 1), M.wood, -23.8, 0.375, -2.5, world);
+add(new THREE.CylinderGeometry(0.08, 0.12, 0.35, 8), M.bronze, -23.8, 0.92, -2.5, world);
+add(new THREE.ConeGeometry(0.28, 0.32, 12), M.gold, -23.8, 1.18, -2.5, world);
+// Floating active sleep brain above bed
+const sleepBrainG = new THREE.Group(); sleepBrainG.position.set(-22, 2.55, -1.5); world.add(sleepBrainG);
+for (const [bx, by, bz, br] of brainLobes) add(new THREE.SphereGeometry(br * 0.75, 10, 8), M.brainPink, bx * 0.75, by * 0.75, bz * 0.75, sleepBrainG);
+// Study Desk + Chalkboard (x = -16.5, z = -1.6)
+add(tbox(2.6, 0.14, 1.4, 2), M.wood, -16.5, 0.95, -1.6, world);
+for (const sx of [-1.1, 1.1]) for (const sz of [-0.55, 0.55]) add(tbox(0.12, 0.95, 0.12, 1), M.beamDark, -16.5 + sx, 0.475, -1.6 + sz, world);
+add(tbox(0.55, 0.65, 0.42, 1), M.red, -15.6, 1.34, -1.6, world); // book stack
+add(tbox(0.5, 0.28, 0.4, 1), M.bedBlue, -15.6, 1.8, -1.6, world);
+add(box(3.2, 2.0, 0.14), M.chalk, -16.5, 2.5, -3.82, world); // chalkboard
+
+// --- ZONE C: MOVIE STAGE & GENIUS DESK (x: +13 .. +28, z: -4 .. +4) ---
+add(tbox(15, 0.24, 9, 3), M.stone, 20.5, -0.12, 0.5, world, { cast: false });
+add(tbox(15, 4.6, 0.4, 2), M.darkWall, 20.5, 2.3, -4.1, world);
+// Movie Stage (x = 17.5, z = -1.2)
+add(new THREE.CylinderGeometry(2.0, 2.2, 0.35, 20), M.red, 17.5, 0.175, -1.2, world);
+add(box(3.2, 2.0, 0.14), M.signMovie, 17.5, 2.7, -3.82, world);
+const powerRingMat = new THREE.MeshBasicMaterial({ color: '#ffd84d', transparent: true, opacity: 0.85 });
+const powerRing = add(new THREE.TorusGeometry(1.35, 0.08, 10, 32), powerRingMat, 17.5, 1.35, -1.2, world, { cast: false });
+powerRing.rotation.x = Math.PI / 2;
+
+// Genius Desk (x = 24.5, z = -1.2)
+add(tbox(2.4, 0.14, 1.3, 2), M.beamDark, 24.5, 0.95, -1.2, world);
+for (const sx of [-1.0, 1.0]) for (const sz of [-0.5, 0.5]) add(tbox(0.12, 0.95, 0.12, 1), M.iron, 24.5 + sx, 0.475, -1.2 + sz, world);
+add(box(2.8, 1.75, 0.14), M.signEff, 24.5, 2.6, -3.82, world);
+const effSphere = add(new THREE.SphereGeometry(0.32, 16, 12), new THREE.MeshBasicMaterial({ color: '#66f0c8' }), 25.2, 1.38, -1.2, world, { cast: false });
+
+// --- SURROUNDING CAMPUS & HILLS ---
+const TEMPLE = new THREE.Vector3(62, 0, -40);
+const houses = [];
+const house = (x, z, w, d, h, rot, mat = M.plaster) => {
+  const g = new THREE.Group(); g.position.set(x, DECK, z); g.rotation.y = rot; world.add(g);
+  add(tbox(w, h, d, 2), mat, 0, h / 2, 0, g);
+  const rf = add(new THREE.ConeGeometry(Math.hypot(w, d) / 2 + 0.5, 1.8, 4), M.roof, 0, h + 0.9, 0, g); rf.rotation.y = Math.PI / 4; rf.scale.set(w / Math.hypot(w, d) * 1.414, 1, d / Math.hypot(w, d) * 1.414);
+  add(box(0.9, 1.8, 0.1), M.door, 0, 0.9, d / 2 + 0.03, g, { cast: false });
+  for (const s of [-1, 1]) add(box(0.6, 0.7, 0.1), M.window, s * w * 0.3, h * 0.62, d / 2 + 0.03, g, { cast: false });
+  houses.push(g); return g;
+};
+const rh = P.rng(12);
+[[-36, -16], [-44, 12], [-54, -22], [36, -18], [45, 14]].forEach(([x, z], i) =>
+  house(x, z, 4 + rh() * 3, 4 + rh() * 2.5, 3.2 + rh() * 2.4, rh() * 0.6 - 0.3, i % 2 ? M.plaster : M.plaster2));
+// trees
+const cypress = (x, z, h = 7, y = DECK) => { const g = new THREE.Group(); g.position.set(x, y, z); world.add(g); add(new THREE.CylinderGeometry(0.15, 0.2, 1, 6), M.trunk, 0, 0.5, 0, g); const c = add(new THREE.SphereGeometry(1, 10, 10), M.cypress, 0, 0.9 + h / 2, 0, g); c.scale.set(0.95, h / 2, 0.95); return g; };
+const pine = (x, z, h = 6, y = DECK) => { const g = new THREE.Group(); g.position.set(x, y, z); world.add(g); const t = add(new THREE.CylinderGeometry(0.2, 0.3, h, 6), M.trunk, 0, h / 2, 0, g); t.rotation.z = 0.08; const c = add(new THREE.SphereGeometry(1, 12, 8), M.pine, 0.3, h + 0.3, 0, g); c.scale.set(3.2, 1.1, 3.2); return g; };
 const rt = P.rng(44);
-for (let i = 0; i < 16; i++) { const a = rt() * Math.PI * 2, d = 160 + rt() * 160; const h = add(new THREE.SphereGeometry(40 + rt() * 40, 20, 10), i % 2 ? M.hill : M.hillFar, Math.cos(a) * d, -12, Math.sin(a) * d, outdoorG, { cast: false }); h.scale.y = 0.5 + rt() * 0.3; }
-for (let i = 0; i < 14; i++) { const a = rt() * Math.PI * 2, d = 520 + rt() * 200, hh = 120 + rt() * 120, r_ = 110 + rt() * 70; const g = new THREE.Group(); g.position.set(Math.cos(a) * d, -5, Math.sin(a) * d); outdoorG.add(g); add(new THREE.ConeGeometry(r_, hh, 7), M.mount, 0, hh / 2, 0, g, { cast: false }); add(new THREE.ConeGeometry(r_ * 0.3, hh * 0.3, 7), M.snow, 0, hh * 0.86, 0, g, { cast: false }); }
+for (let i = 0; i < 34; i++) { const x = -(24 + rt() * 70), z = (rt() - 0.5) * 120; if (Math.abs(z) < 5 && x > -60) continue; (i % 3 ? cypress : pine)(x, z, 5 + rt() * 4); }
+for (let i = 0; i < 30; i++) { const x = 24 + rt() * 70, z = (rt() - 0.5) * 140; if (Math.abs(z) < 5 && x < 60) continue; if (Math.hypot(x - TEMPLE.x, z - TEMPLE.z) < 22) continue; (i % 3 ? cypress : pine)(x, z, 5 + rt() * 4); }
+for (let i = 0; i < 8; i++) { const a = rt() * 6.28; cypress(TEMPLE.x + Math.cos(a) * 16, TEMPLE.z + Math.sin(a) * 14, 6 + rt() * 3, 13); }
+for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1; if (s < 0) { rt(); rt(); rt(); continue; } add(new THREE.SphereGeometry(0.9 + rt() * 0.8, 10, 8), M.bush, s * (21.5 + rt() * 12), DECK + 0.3, (rt() - 0.5) * 60, world).scale.y = 0.7; }
+// rolling hills + mountains (far)
+for (let i = 0; i < 16; i++) { const a = rt() * Math.PI * 2, d = 160 + rt() * 160; const h = add(new THREE.SphereGeometry(40 + rt() * 40, 20, 10), i % 2 ? M.hill : M.hillFar, Math.cos(a) * d, -12, Math.sin(a) * d, world, { cast: false }); h.scale.y = 0.5 + rt() * 0.3; }
+for (let i = 0; i < 14; i++) { const a = rt() * Math.PI * 2, d = 520 + rt() * 200, hh = 120 + rt() * 120, r_ = 110 + rt() * 70; const g = new THREE.Group(); g.position.set(Math.cos(a) * d, -5, Math.sin(a) * d); world.add(g); add(new THREE.ConeGeometry(r_, hh, 7), M.mount, 0, hh / 2, 0, g, { cast: false }); add(new THREE.ConeGeometry(r_ * 0.3, hh * 0.3, 7), M.snow, 0, hh * 0.86, 0, g, { cast: false }); }
 
-// 1. Hastinapur Royal Dice Hall
-const hallG = new THREE.Group(); world.add(hallG);
-add(tbox(24, 0.4, 24, 2), M.marble, 0, DECK - 0.2, 0, hallG, { cast: false });
-add(tbox(4.6, 0.04, 18, 2), M.red, 0, DECK + 0.02, 0, hallG, { cast: false });
-for (const x of [-5.5, 5.5]) for (const z of [-6, -2, 2, 6]) {
-  add(new THREE.CylinderGeometry(0.42, 0.48, 7.5, 12), M.marbleTop, x, DECK + 3.75, z, hallG);
-  add(tbox(1.1, 0.35, 1.1, 1), M.bronze, x, DECK + 0.17, z, hallG);
-}
-add(tbox(14, 7.5, 0.8, 2), M.plaster, 0, DECK + 3.75, -8.5, hallG);
-add(tbox(2.4, 0.55, 1.6, 1), M.wood, 0, DECK + 0.275, 0, hallG); // low royal dice/map table (top = DECK + 0.55)
-add(tbox(2.1, 0.03, 1.3, 1), M.red, 0, DECK + 0.565, 0, hallG);
-// 3D ivory dice
-const ivoryMat = toon({ color: '#f7f1df' }), rigMat = toon({ color: '#ffd4a3', emissive: '#a82020', emissiveIntensity: 0.4 });
-const diceA = add(tbox(0.18, 0.18, 0.18, 1), ivoryMat, -0.22, DECK + 0.67, 0.12, hallG);
-const diceB = add(tbox(0.18, 0.18, 0.18, 1), rigMat, 0.22, DECK + 0.67, -0.08, hallG);
-for (const d of [diceA, diceB]) add(new THREE.SphereGeometry(0.025, 8, 8), M.red, 0, 0.09, 0, d);
-// 5 miniature village huts on table
-const hutsG = new THREE.Group(); hutsG.position.set(0, DECK + 0.58, 0); hallG.add(hutsG);
-const huts = [[-0.65, -0.25], [-0.3, 0.2], [0.05, -0.18], [0.38, 0.22], [0.68, -0.15]].map(([x, z], i) => {
-  const g = new THREE.Group(); g.position.set(x, 0, z); g.userData.base = [x, z]; hutsG.add(g);
-  add(tbox(0.22, 0.16, 0.22, 1), M.plaster2, 0, 0.08, 0, g);
-  const rf = add(new THREE.ConeGeometry(0.19, 0.14, 4), M.roof, 0, 0.23, 0, g); rf.rotation.y = Math.PI / 4;
-  return g;
-});
-// Giant silver needle prop
-const needleG = new THREE.Group(); hallG.add(needleG);
-const needleMat = toon({ color: '#d8e0e8' });
-const nTip = add(new THREE.ConeGeometry(0.14, 0.65, 16), needleMat, 0, 0.325, 0, needleG); nTip.rotation.x = Math.PI;
-add(new THREE.CylinderGeometry(0.06, 0.14, 1.35, 16), needleMat, 0, 1.32, 0, needleG);
-add(new THREE.TorusGeometry(0.11, 0.035, 8, 20), needleMat, 0, 2.08, 0, needleG);
-
-// 2. Indraprastha Palace Terrace
-const terraceG = new THREE.Group(); world.add(terraceG);
-add(tbox(28, 0.4, 16, 2), M.marble, 0, DECK - 0.2, 0, terraceG, { cast: false });
-add(tbox(28, 0.85, 0.45, 2), M.marbleTop, 0, DECK + 0.425, -6.5, terraceG);
-for (let x = -10; x <= 10; x += 5) {
-  const pav = add(new THREE.CylinderGeometry(1.4, 1.4, 4.2, 12), M.plaster, x, DECK + 2.1, -11, terraceG);
-  add(new THREE.SphereGeometry(1.5, 16, 12), M.bronze, x, DECK + 4.4, -11, terraceG);
-}
-for (let i = 0; i < 40; i++) add(new THREE.SphereGeometry(28 + (i % 3) * 14, 16, 10), M.hill, (i - 20) * 18, -14, -60 - (i % 5) * 20, terraceG, { cast: false });
-
-// 3. Exile Forest
-const forestG = new THREE.Group(); world.add(forestG);
-add(tbox(80, 0.2, 60, 4), M.grass, 0, DECK - 0.1, 0, forestG, { cast: false });
-add(tbox(80, 0.04, 4.2, 2), M.dirt, 0, DECK + 0.02, 0, forestG, { cast: false });
-const cypress = (x, z, h = 7, p = forestG) => { const g = new THREE.Group(); g.position.set(x, DECK, z); p.add(g); add(new THREE.CylinderGeometry(0.18, 0.25, 1.4, 6), M.trunk, 0, 0.7, 0, g); const c = add(new THREE.SphereGeometry(1, 10, 10), M.cypress, 0, 1.2 + h / 2, 0, g); c.scale.set(1.1, h / 2, 1.1); };
-const pine = (x, z, h = 6, p = forestG) => { const g = new THREE.Group(); g.position.set(x, DECK, z); p.add(g); add(new THREE.CylinderGeometry(0.22, 0.32, h, 6), M.trunk, 0, h / 2, 0, g); const c = add(new THREE.SphereGeometry(1, 12, 8), M.pine, 0.2, h + 0.3, 0, g); c.scale.set(2.8, 1.1, 2.8); };
-for (let i = 0; i < 28; i++) {
-  const x = -22 + i * 1.8, z = -3.8 - (i % 4) * 2.4;
-  (i % 2 ? cypress : pine)(x, z, 5 + (i % 3) * 1.8);
-}
-
-// 4. Kurukshetra Battlefield + Chariot + Ruins
-const fieldG = new THREE.Group(); world.add(fieldG);
-const plain = add(tbox(240, 0.3, 240, 6), M.dirt, 0, DECK - 0.15, 0, fieldG, { cast: false });
-const warBanners = [];
-for (let side of [-1, 1]) for (let i = 0; i < 8; i++) {
-  const x = side * (7 + (i % 3) * 3.5), z = -8 + i * 2.3;
-  const g = new THREE.Group(); g.position.set(x, DECK, z); fieldG.add(g);
-  add(new THREE.CylinderGeometry(0.06, 0.06, 4.2, 6), M.wood, 0, 2.1, 0, g);
-  const flag = add(tbox(0.05, 1.2, 0.9, 1), side < 0 ? M.bronze : M.red, 0, 3.5, 0.45, g);
-  warBanners.push(g);
-}
-// 3D War Chariot at [0, DECK, 0]
-const chariotG = new THREE.Group(); chariotG.position.set(0, DECK, 0); fieldG.add(chariotG);
-add(tbox(2.1, 0.22, 2.4, 1), M.wood, 0, 0.85, 0, chariotG);
-add(tbox(2.1, 1.15, 0.18, 1), M.bronze, 0, 1.45, -1.1, chariotG);
-for (const s of [-1, 1]) {
-  const wh = add(new THREE.CylinderGeometry(0.85, 0.85, 0.16, 16), M.wood, s * 1.18, 0.85, 0, chariotG); wh.rotation.z = Math.PI / 2;
-  add(new THREE.CylinderGeometry(0.2, 0.2, 0.22, 10), M.bronze, s * 1.2, 0.85, 0, chariotG).rotation.z = Math.PI / 2;
-}
-// Ruins (aftermath shot)
-const ruinsG = new THREE.Group(); fieldG.add(ruinsG);
-const brWheel = add(new THREE.CylinderGeometry(0.85, 0.85, 0.16, 14), M.wood, -1.6, DECK + 0.12, 1.4, ruinsG); brWheel.rotation.set(1.25, 0.4, 0.2);
-const loneDie = add(tbox(0.24, 0.24, 0.24, 1), rigMat, 0.2, DECK + 0.12, 0.3, ruinsG);
-add(new THREE.SphereGeometry(0.032, 8, 8), M.red, 0, 0.12, 0, loneDie);
+// clouds: painted billboards far away (no fog, no ink)
 const clouds = [];
 { const r = P.rng(90);
   for (let i = 0; i < 14; i++) {
@@ -183,7 +217,19 @@ const clouds = [];
     const a = r() * Math.PI * 2, d = 650 + r() * 250; m.position.set(Math.cos(a) * d, 120 + r() * 160, Math.sin(a) * d); m.scale.setScalar(160 + r() * 140);
     m.userData.ndSkip = true; m.renderOrder = -1; scene.add(m); clouds.push(m);
   } }
+
+// ---------- helmet prop (3D) ----------
 const helmet = new THREE.Group(); scene.add(helmet); helmet.visible = false;
+{
+  const inGeo = new THREE.SphereGeometry(0.98, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2);
+  const uv = inGeo.attributes.uv, pos = inGeo.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 - pos.getX(i) / 2.1, 0.5 - pos.getZ(i) / 2.1);
+  add(inGeo, M.helmIn, 0, 0, 0, helmet);
+  add(new THREE.SphereGeometry(1.0, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), M.helmOut, 0, 0, 0, helmet);
+  const band = add(new THREE.TorusGeometry(1.0, 0.07, 8, 48), toon({ color: '#a88a4a' }), 0, 0.02, 0, helmet); band.rotation.x = Math.PI / 2;
+  const crest = add(new THREE.CylinderGeometry(1.3, 1.3, 0.22, 32, 1, false, 0, Math.PI), toon({ color: '#8d4b3f' }), 0, 0.95, 0, helmet);
+  crest.rotation.z = Math.PI / 2; crest.rotation.y = Math.PI / 2; crest.scale.set(1, 1, 0.6);
+}
 
 // ---------- cards ----------
 const CW = 1200, CH = 2000, CM = 2.25; // canvas px, card height in metres (design 600x1000 -> 2.25 m)
@@ -277,38 +323,37 @@ function placeSun(L, focus) {
 }
 
 function worldState(S, f) {
-  hallG.visible = S.zone === 'hall';
-  terraceG.visible = S.zone === 'terrace';
-  forestG.visible = S.zone === 'forest';
-  fieldG.visible = S.zone === 'field';
-  outdoorG.visible = S.zone !== 'hall';
-  for (const c of clouds) c.visible = S.zone !== 'hall';
-  // dice spin / rest
-  const ds = S.diceSpin || 0;
-  diceA.visible = diceB.visible = !!S.dice;
-  if (S.dice) {
-    diceA.position.y = DECK + 0.67 + Math.abs(Math.sin(ds * 3.1)) * 0.28 * (ds > 0 ? 1 : 0);
-    diceB.position.y = DECK + 0.67 + Math.abs(Math.sin(ds * 3.7 + 1)) * 0.28 * (ds > 0 ? 1 : 0);
-    diceA.rotation.set(ds * 4.2, ds * 5.1, ds * 3.3);
-    diceB.rotation.set(ds * 4.7, ds * 4.4, ds * 5.6);
-    rigMat.emissiveIntensity = S.rigGlow ? 0.4 + 0.6 * Math.abs(Math.sin(f * 0.25)) : 0.15;
-  }
-  // 5 miniature huts
-  hutsG.visible = !!S.huts;
-  const sc = S.hutScatter || 0;
-  huts.forEach((h, i) => {
-    const [bx, bz] = h.userData.base;
-    h.position.set(bx + Math.cos(i * 1.4) * sc * 0.9, sc * 0.12 * Math.sin(sc * 3 + i), bz + Math.sin(i * 1.4) * sc * 0.9);
-    h.rotation.set(sc * 0.9 * (i % 2 ? 1 : -1), i * 0.5, sc * 0.7);
+  // 3D Brain gentle bob + rotation + neuron activation
+  brainG.position.y = 1.82 + Math.sin(f * 0.08) * 0.06 + (S.brainShake ? Math.sin(f * 1.7) * 0.05 : 0);
+  brainG.rotation.y = f * 0.015;
+  const activeCount = S.brainPct >= 1 ? 14 : Math.max(1, Math.round(14 * S.brainPct));
+  neuronMats.forEach((m, i) => {
+    const on = i < activeCount;
+    const pulse = 0.5 + 0.5 * Math.sin(f * (S.brainShake ? 0.9 : 0.22) + i * 1.1);
+    m.color.set(S.brainShake ? (pulse > 0.5 ? '#ff3b30' : '#ffe04d') : (on ? '#ffd84d' : '#4a3d45'));
+    neuronMeshes[i].scale.setScalar(on ? (0.9 + pulse * 0.45) : 0.55);
   });
-  // giant needle
-  needleG.visible = !!S.needle;
-  if (S.needle) needleG.position.set(0, DECK + 0.58 + (S.needleY || 0), 0);
-  // battlefield banners & chariot/ruins
-  warBanners.forEach((b, i) => { b.rotation.z = Math.sin(f * 0.12 + i) * 0.04; });
-  chariotG.visible = !!S.chariot;
-  ruinsG.visible = !!S.ruins;
-  waterU.t.value = f / 30;
+  labSign10.visible = !S.show100;
+  labSign100.visible = !!S.show100;
+  // MRI scan ring sweep
+  scanRing.position.z = Math.sin(f * 0.14) * 0.7;
+  scanRingMat.opacity = S.scan ? 0.85 : 0.15;
+  // Battery level
+  const bf = Math.max(0.08, Math.min(1, S.bat ?? 0.2));
+  batFill.scale.y = bf; batFill.position.y = 0.75 + 0.72 * bf;
+  batFillMat.color.set(bf > 0.7 ? '#52f288' : '#ffd84d');
+  // Sleep brain pulse
+  sleepBrainG.rotation.y = f * 0.03;
+  sleepBrainG.scale.setScalar(1 + 0.06 * Math.sin(f * 0.2));
+  // Seizure alarm beacon
+  beaconMat.color.set(S.alarm && ((f >> 2) % 2) ? '#ff2a2a' : '#3a1a1a');
+  // Movie power ring
+  powerRing.visible = (S.ring ?? 0) > 0.01;
+  powerRing.scale.setScalar(S.ring ?? 1);
+  powerRing.position.y = 1.35 + Math.sin(f * 0.25) * 0.12;
+  powerRingMat.opacity = Math.min(0.9, S.ring ?? 0);
+  // Genius sphere
+  effSphere.position.y = 1.38 + Math.sin(f * 0.1) * 0.05;
 }
 
 function drawActors(list, cam) {
