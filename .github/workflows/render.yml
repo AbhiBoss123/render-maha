@@ -75,7 +75,10 @@ jobs:
           pattern: frames-*
           path: frames
           merge-multiple: true
-
+          
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg 
+        
       - name: Encode MP4 with ffmpeg
         run: |
           mkdir -p out
@@ -83,7 +86,7 @@ jobs:
             -c:v libx264 -pix_fmt yuv420p -crf 18 -preset slow \
             -c:a aac -b:a 192k -shortest -movflags +faststart \
             out/mahabharata.mp4
-
+        
       - name: Upload final video
         uses: actions/upload-artifact@v4
         with:
