@@ -263,7 +263,7 @@ export const actorsAt = (f, T) => {
     case 'movie': {
       const pop = f >= 1052;
       out.push(R(T, 'movieHero', {
-        seed: 19, expr: pop ? 'frown' : 'grin',
+        seed: 19, expr: pop ? 'nervous' : 'grin',
         L: pop ? 'hang' : 'up', R: pop ? 'hang' : 'point',
         bob: q(idM.bob + (pop ? 0 : 0.02 * Math.sin(f * 0.25)), 3),
         tilt: q(pop ? 4 : -4 + idM.tilt, 1), blink: pop ? blinkAt(f, 19) : 0,
