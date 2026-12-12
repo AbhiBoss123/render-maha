@@ -81,7 +81,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const SW = process.env.ALLOW_SOFTWARE_GL === '1';
 const ANGLE = SW ? 'swiftshader' : process.platform === 'darwin' ? 'metal' : process.platform === 'win32' ? 'd3d11' : 'vulkan';
 const GL_FLAGS = SW ? ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader'] : [`--use-angle=${ANGLE}`, '--use-gl=angle', '--enable-gpu'];
-const FLAGS = [...GL_FLAGS, '--ignore-gpu-blocklist', '--no-first-run', '--no-default-browser-check',
+const FLAGS = [...GL_FLAGS, '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--ignore-gpu-blocklist', '--no-first-run', '--no-default-browser-check',
   '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-features=CalculateNativeWinOcclusion',
   '--disable-extensions', '--mute-audio', '--window-size=1080,1920'];
 const procs = [];

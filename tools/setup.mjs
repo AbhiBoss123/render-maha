@@ -45,7 +45,7 @@ const gpu = await new Promise((ok) => {
     const sw = process.env.ALLOW_SOFTWARE_GL === '1';
     const angle = sw ? 'swiftshader' : process.platform === 'darwin' ? 'metal' : process.platform === 'win32' ? 'd3d11' : 'vulkan';
     const glArgs = sw ? ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader'] : [`--use-angle=${angle}`, '--use-gl=angle', '--enable-gpu'];
-    ch = spawn(b.executablePath, [...glArgs, '--ignore-gpu-blocklist', '--no-first-run', `--user-data-dir=${prof}`, `http://127.0.0.1:${srv.address().port}/`], { stdio: 'ignore' });
+    ch = spawn(b.executablePath, [...glArgs, '--ignore-gpu-blocklist', '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--no-first-run', `--user-data-dir=${prof}`, `http://127.0.0.1:${srv.address().port}/`], { stdio: 'ignore' });
     to = setTimeout(() => done(null), 180000);
   });
 });
