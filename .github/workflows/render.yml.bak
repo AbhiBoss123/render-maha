@@ -1,0 +1,88 @@
+name: Render Brain Video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    name: Render frames (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - "0-70"
+          - "71-141"
+          - "142-212"
+          - "213-283"
+          - "284-354"
+          - "355-425"
+          - "426-496"
+          - "497-567"
+          - "568-638"
+          - "639-709"
+          - "710-780"
+          - "781-851"
+          - "852-922"
+          - "923-993"
+          - "994-1064"
+          - "1065-1135"
+          - "1136-1206"
+          - "1207-1277"
+          - "1278-1348"
+          - "1349-1421"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies & Chromium
+        run: |
+          npm install
+          npx playwright install chromium --with-deps
+
+      - name: Render frame range ${{ matrix.part }}
+        run: node render.mjs frames ${{ matrix.part }} 1 0.96
+
+      - name: Upload frames ${{ matrix.part }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.part }}
+          path: frames/*.jpg
+          retention-days: 1
+
+  encode:
+    name: Encode final MP4
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all rendered frames
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          path: frames
+          merge-multiple: true
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Encode MP4 with ffmpeg
+        run: |
+          mkdir -p out
+          ffmpeg -y -framerate 30 -i frames/f%04d.jpg -i mix_raw.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset slow \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            out/brain-100-percent.mp4
+
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: brain-100-percent-video
+          path: out/brain-100-percent.mp4

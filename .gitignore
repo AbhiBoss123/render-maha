@@ -1,4 +1,4 @@
-
-renders/
-out/
-
+node_modules/
+.chrome/
+videos/*/out/
+*.raw

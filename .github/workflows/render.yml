@@ -1,96 +1,176 @@
-name: Render Brain Video
+name: Render 3D Cutout Short (20 Parallel Jobs)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "web/**"
-      - "render.mjs"
-      - "script.txt"
-      - "timing.py"
-      - "mix.py"
+    inputs:
+      slug:
+        description: Video folder name under videos/
+        required: true
+        default: bhangarh-fort
+      blur:
+        description: Motion blur quality (off, standard, best)
+        required: true
+        default: standard
+        type: choice
+        options:
+          - off
+          - standard
+          - best
+      jobs:
+        description: Number of parallel render jobs
+        required: true
+        default: '20'
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.slice.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Install headless Chrome runtime libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 ffmpeg || true
+          sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
+
+      - name: Cache Chrome headless shell
+        id: chrome-cache
+        uses: actions/cache@v4
+        with:
+          path: .chrome
+          key: chrome-headless-shell-${{ runner.os }}-158.0.8127.107
+
+      - name: Download Chrome & verify software WebGL2
+        env:
+          ALLOW_SOFTWARE_GL: '1'
+        run: npm run setup
+
+      - name: Probe video frame count and split into 20 chunks
+        id: slice
+        env:
+          ALLOW_SOFTWARE_GL: '1'
+        run: |
+          INFO=$(node tools/render.mjs "videos/${{ inputs.slug }}" --info)
+          echo "Video info: $INFO"
+          MATRIX=$(node -e '
+            const info = JSON.parse(process.argv[1]);
+            const nJobs = Math.max(1, Math.min(20, parseInt(process.argv[2], 10) || 20));
+            const total = info.frames;
+            const chunks = [];
+            for (let i = 0; i < nJobs; i++) {
+              const start = Math.floor((i * total) / nJobs);
+              const end = Math.floor(((i + 1) * total) / nJobs) - 1;
+              if (end >= start) {
+                chunks.push({ idx: i, pad: String(i).padStart(2, "0"), start, end });
+              }
+            }
+            console.log(JSON.stringify(chunks));
+          ' "$INFO" "${{ inputs.jobs }}")
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+
   render:
-    name: Render frames (${{ matrix.part }})
+    needs: plan
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 20
       matrix:
-        part:
-          - "0-70"
-          - "71-141"
-          - "142-212"
-          - "213-283"
-          - "284-354"
-          - "355-425"
-          - "426-496"
-          - "497-567"
-          - "568-638"
-          - "639-709"
-          - "710-780"
-          - "781-851"
-          - "852-922"
-          - "923-993"
-          - "994-1064"
-          - "1065-1135"
-          - "1136-1206"
-          - "1207-1277"
-          - "1278-1348"
-          - "1349-1421"
+        chunk: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: '22'
+          cache: npm
 
-      - name: Install dependencies & Chromium
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Install headless Chrome runtime libraries
         run: |
-          npm install
-          npx playwright install chromium --with-deps
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 ffmpeg || true
+          sudo apt-get install -y -qq libasound2t64 || sudo apt-get install -y -qq libasound2 || true
 
-      - name: Render frame range ${{ matrix.part }}
-        run: node render.mjs frames ${{ matrix.part }} 1 0.96
+      - name: Restore Chrome headless shell
+        id: chrome-cache
+        uses: actions/cache@v4
+        with:
+          path: .chrome
+          key: chrome-headless-shell-${{ runner.os }}-158.0.8127.107
 
-      - name: Upload frames ${{ matrix.part }}
+      - name: Ensure Chrome headless shell is ready
+        if: steps.chrome-cache.outputs.cache-hit != 'true'
+        env:
+          ALLOW_SOFTWARE_GL: '1'
+        run: npm run setup
+
+      - name: Render frame slice ${{ matrix.chunk.start }}..${{ matrix.chunk.end }}
+        env:
+          ALLOW_SOFTWARE_GL: '1'
+        run: |
+          node tools/render.mjs "videos/${{ inputs.slug }}" \
+            --video --silent \
+            --blur "${{ inputs.blur }}" \
+            --workers 2 \
+            --frame-start "${{ matrix.chunk.start }}" \
+            --frame-end "${{ matrix.chunk.end }}" \
+            --out "chunk_${{ matrix.chunk.pad }}.mp4"
+
+      - name: Upload chunk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: frames-${{ matrix.part }}
-          path: frames/*.jpg
+          name: chunk-${{ matrix.chunk.pad }}
+          path: chunk_${{ matrix.chunk.pad }}.mp4
           retention-days: 1
 
-  encode:
-    name: Encode final MP4
+  merge:
     needs: render
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Download all rendered frames
+      - name: Download all rendered chunks
         uses: actions/download-artifact@v4
         with:
-          pattern: frames-*
-          path: frames
+          pattern: chunk-*
+          path: chunks
           merge-multiple: true
 
-      - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
-
-      - name: Encode MP4 with ffmpeg
+      - name: Concatenate chunks and mux voiceover
         run: |
-          mkdir -p out
-          ffmpeg -y -framerate 30 -i frames/f%04d.jpg -i mix_raw.wav \
-            -c:v libx264 -pix_fmt yuv420p -crf 18 -preset slow \
-            -c:a aac -b:a 192k -shortest -movflags +faststart \
-            out/brain-100-percent.mp4
+          ls -1 chunks/chunk_*.mp4 | sort | sed "s|^|file '$PWD/|;s|$|'|" > list.txt
+          cat list.txt
+          VO=""
+          for ext in wav mp3 m4a; do
+            if [ -f "videos/${{ inputs.slug }}/vo.$ext" ]; then
+              VO="videos/${{ inputs.slug }}/vo.$ext"
+              break
+            fi
+          done
+          if [ -n "$VO" ]; then
+            ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i list.txt -i "$VO" \
+              -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "${{ inputs.slug }}.mp4"
+          else
+            ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i list.txt \
+              -c:v copy -movflags +faststart "${{ inputs.slug }}.mp4"
+          fi
+          ls -lh "${{ inputs.slug }}.mp4"
 
-      - name: Upload final video
+      - name: Upload final 1080x1920 MP4
         uses: actions/upload-artifact@v4
         with:
-          name: brain-100-percent-video
-          path: out/brain-100-percent.mp4
+          name: ${{ inputs.slug }}-mp4
+          path: ${{ inputs.slug }}.mp4
+          retention-days: 14

@@ -2,8 +2,8 @@
 $repoDir = (Get-Location).Path
 $outDir = Join-Path $repoDir "renders"
 $workflowFile = "render.yml"
-$artifactName = "brain-100-percent-video"
-$outputFile = "brain-100-percent.mp4"
+$artifactName = "bhangarh-fort-mp4"
+$outputFile = "*.mp4"
 $watchTargets = @("web", "render.mjs", "script.txt", "timing.py", "mix.py")
 
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
